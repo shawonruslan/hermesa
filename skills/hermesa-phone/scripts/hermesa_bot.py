@@ -165,6 +165,9 @@ if __name__ == "__main__":
     p.add_argument("image")
     p.add_argument("--text", default="Image")
     p.add_argument("--name", default="image.png")
+    p.add_argument("--level", default="info",
+                   choices=["info", "success", "warning", "error"],
+                   help="accepted for CLI consistency (images render the same)")
 
     p = sub.add_parser("file", help="send a file attachment by URL")
     p.add_argument("url")
@@ -178,6 +181,9 @@ if __name__ == "__main__":
     p.add_argument("audio")
     p.add_argument("--text", default="Incoming Voice Call")
     p.add_argument("--duration", default="00:45")
+    p.add_argument("--level", default="info",
+                   choices=["info", "success", "warning", "error"],
+                   help="accepted for CLI consistency (calls always ring)")
 
     a = ap.parse_args()
     if not BOT_ID or BOT_ID == "PASTE_YOUR_BOT_ID_HERE":

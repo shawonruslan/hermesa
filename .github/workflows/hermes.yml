@@ -351,6 +351,18 @@ jobs:
             cp -f "$SKILL_DEST/SKILL.md" "$HERMES_HOME/skills/ringtone-generator/"
             echo "Fallback SKILL.md written for ringtone-generator"
           fi
+          # ── FIX: deployed SKILL.md used to keep the literal __WORKSPACE__
+          # placeholder (sed only ran in the fallback branch), so the agent
+          # could not cd to the real workspace and ran the script from the
+          # skill dir where node_modules does not exist
+          # (ERR_MODULE_NOT_FOUND: ffmpeg-static). Substitute EVERY deployed
+          # copy, and symlink node_modules so the skill works from ANY dir.
+          for f in "$SKILL_DEST/SKILL.md" "$HERMES_HOME/skills/ringtone-generator/SKILL.md"; do
+            [ -f "$f" ] && sed -i "s|__WORKSPACE__|$GITHUB_WORKSPACE|g" "$f" || true
+          done
+          for d in "$SKILL_DEST" "$HERMES_HOME/skills/ringtone-generator" "$HERMES_HOME" "$HERMES_HOME/hermes-agent"; do
+            [ -e "$d/node_modules" ] || ln -sfn "$GITHUB_WORKSPACE/node_modules" "$d/node_modules" || true
+          done
           echo "Ringtone Generator skill & FFmpeg silence removal setup complete!"
 
       # ── 2c. Setup Hermesa phone-notification skill (inbuilt) ──
